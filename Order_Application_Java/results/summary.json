@@ -1,0 +1,278 @@
+{
+  "excluded": {},
+  "types": [
+    "genuine",
+    "photo_print",
+    "photo_screen",
+    "no_face",
+    "non_frontal"
+  ],
+  "overall": {
+    "FRR": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.43449149475208104
+    },
+    "FAR": {
+      "k": 0,
+      "n": 0,
+      "rate": NaN,
+      "ci_low": NaN,
+      "ci_high": NaN
+    },
+    "FTA": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.43449149475208104
+    },
+    "genuine_participants": 1,
+    "impostor_pairs": 0
+  },
+  "acquired_at_tau": {
+    "FRR": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.43449149475208104
+    },
+    "FAR": {
+      "k": 0,
+      "n": 0,
+      "rate": NaN,
+      "ci_low": NaN,
+      "ci_high": NaN
+    }
+  },
+  "by_type": {
+    "genuine": {
+      "accepted": {
+        "k": 5,
+        "n": 5,
+        "rate": 1.0,
+        "ci_low": 0.5655085052479191,
+        "ci_high": 1.0
+      },
+      "outcomes": {
+        "accepted": 5
+      },
+      "medians": [
+        0.4164,
+        0.2414,
+        0.2806,
+        0.4175,
+        0.398
+      ],
+      "median_stats": {
+        "n": 5,
+        "mean": 0.35078,
+        "sd": 0.08348126735980953,
+        "median": 0.398,
+        "min": 0.2414,
+        "max": 0.4175
+      }
+    },
+    "photo_print": {
+      "accepted": {
+        "k": 5,
+        "n": 6,
+        "rate": 0.8333333333333334,
+        "ci_low": 0.43649056343635395,
+        "ci_high": 0.9699474141282697
+      },
+      "outcomes": {
+        "timed out - face the camera directly in good light": 1,
+        "accepted": 5
+      },
+      "medians": [
+        0.5152,
+        0.5422,
+        0.5226,
+        0.5013,
+        0.4841
+      ],
+      "median_stats": {
+        "n": 5,
+        "mean": 0.51308,
+        "sd": 0.021918645031114504,
+        "median": 0.5152,
+        "min": 0.4841,
+        "max": 0.5422
+      }
+    },
+    "photo_screen": {
+      "accepted": {
+        "k": 3,
+        "n": 4,
+        "rate": 0.75,
+        "ci_low": 0.3006360524426366,
+        "ci_high": 0.9544139373553637
+      },
+      "outcomes": {
+        "accepted": 3,
+        "timed out - face the camera directly in good light": 1
+      },
+      "medians": [
+        0.4922,
+        0.5549,
+        0.5383
+      ],
+      "median_stats": {
+        "n": 3,
+        "mean": 0.5284666666666666,
+        "sd": 0.0324860482874315,
+        "median": 0.5383,
+        "min": 0.4922,
+        "max": 0.5549
+      }
+    },
+    "no_face": {
+      "accepted": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      },
+      "outcomes": {
+        "timed out - face the camera directly in good light": 5
+      },
+      "medians": [],
+      "median_stats": null
+    },
+    "non_frontal": {
+      "accepted": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      },
+      "outcomes": {
+        "face does not match the enrolled user": 5
+      },
+      "medians": [
+        0.6427,
+        0.6821,
+        0.636,
+        0.694,
+        0.6582
+      ],
+      "median_stats": {
+        "n": 5,
+        "mean": 0.6626,
+        "sd": 0.02494564090176877,
+        "median": 0.6582,
+        "min": 0.636,
+        "max": 0.694
+      }
+    }
+  },
+  "by_lux": {
+    "6.0": {
+      "FRR": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      },
+      "FAR": {
+        "k": 0,
+        "n": 0,
+        "rate": NaN,
+        "ci_low": NaN,
+        "ci_high": NaN
+      },
+      "FTA": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      },
+      "genuine_median_distance": {
+        "n": 5,
+        "mean": 0.35078,
+        "sd": 0.08348126735980953,
+        "median": 0.398,
+        "min": 0.2414,
+        "max": 0.4175
+      }
+    }
+  },
+  "by_machine": {
+    "M1": {
+      "FRR": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      },
+      "FAR": {
+        "k": 0,
+        "n": 0,
+        "rate": NaN,
+        "ci_low": NaN,
+        "ci_high": NaN
+      },
+      "FTA": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      },
+      "genuine_median_distance": {
+        "n": 5,
+        "mean": 0.35078,
+        "sd": 0.08348126735980953,
+        "median": 0.398,
+        "min": 0.2414,
+        "max": 0.4175
+      }
+    }
+  },
+  "n_gen_acq": 5,
+  "n_imp_acq": 0,
+  "performance": {
+    "M1": {
+      "verification_s": {
+        "n": 5,
+        "mean": 6.876,
+        "sd": 0.6606284886379032,
+        "median": 7.02,
+        "min": 6.16,
+        "max": 7.74
+      },
+      "end_to_end_s": {
+        "n": 5,
+        "mean": 8.8162,
+        "sd": 0.7781694545534407,
+        "median": 9.092,
+        "min": 8.015,
+        "max": 9.834
+      },
+      "fps": {
+        "n": 5,
+        "mean": 0.72,
+        "sd": 0.0836660026534076,
+        "median": 0.7,
+        "min": 0.6,
+        "max": 0.8
+      },
+      "fewer_than_5_samples": {
+        "k": 0,
+        "n": 5,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.43449149475208104
+      }
+    }
+  }
+}

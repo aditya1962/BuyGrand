@@ -94,6 +94,7 @@ public class FaceSignController
 
     private static JSONObject runFaceScript(String... args) throws Exception 
     {
+        long startTime = System.nanoTime();
         if (!scriptFile().isFile())
             throw new FileNotFoundException("Script not found in: " + scriptFile().getAbsolutePath());
         
@@ -131,7 +132,11 @@ public class FaceSignController
         if (last == null) 
             throw new IOException("No JSON result from face_verify.py:\n" + log);
         
-        return new JSONObject(last);
+        JSONObject j = new JSONObject(last);
+        long endTime = System.nanoTime();
+        
+        System.out.println("Elapsed: " + (endTime - startTime));
+        return j;
     }
 
     // Embed evidence in the PDF
@@ -222,9 +227,9 @@ public class FaceSignController
 
     private static String buildReason(JSONObject ev) 
     {
-        /*JSONObject verification = ev.optJSONObject("verification");
-        String distance = (v == null) ? "-" : String.format(java.util.Locale.ROOT, "%.3f", v.optDouble("distance_median"));*/
-        
+        JSONObject verification = ev.optJSONObject("verification");
+        String distance = (verification == null) ? "-" : String.format(java.util.Locale.ROOT, "%.3f", verification.optDouble("distance_median"));
+        System.out.println("Distance: " + distance);
         return "Invoice approved by " + ev.optString("user_id") + " - face verified";
     }
 
@@ -269,5 +274,5 @@ public class FaceSignController
         ITSAClient tsa = (tsaUrl == null) ? null : new TSAClientBouncyCastle(tsaUrl);
 
         signer.signDetached(digest, pks, chain, null, null, tsa, 0, PdfSigner.CryptoStandard.CADES);
-    }
+    } 
 }

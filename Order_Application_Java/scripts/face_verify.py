@@ -64,7 +64,7 @@ MATCH_MIN_FRACTION = 0.8        # share of samples that must be within the thres
 MIN_IDENTITY_SAMPLES = 3        # embeddings that must be collected during the liveness challenge
 LIVENESS_CHALLENGE = False      # False = direct facing only (no blink/turn); True or --challenge = active liveness
 DIRECT_SAMPLES = 5              # direct-facing mode: frontal samples to collect before deciding
-DIRECT_TIMEOUT_S = 20           # direct-facing mode: time limit
+DIRECT_TIMEOUT_S = 40           # direct-facing mode: time limit
 IDENTITY_SAMPLE_EVERY = 5       # compute an embedding every N frames while the face is frontal
 ENROL_SAMPLES = 5               # captures averaged into the enrolled template
 MAX_IDENTITY_SAMPLES = 40       # cap on samples kept during a challenge (memory)
