@@ -9,7 +9,7 @@ Run from the project folder after the experiments:
 Any attempt type is accepted. Types with a special meaning:
     genuine   - the enrolled user verifies as themselves          -> FRR, FTA
     impostor  - a different person, live, claims a user's identity -> FAR, DET curve
-Every other type (no_face, non_frontal, multi_face, photo_print, photo_screen, video_screen,
+Every other type (no_face, non_frontal, photo_print, photo_screen,
 or any name you choose) is reported as a capture-condition / attack test: share of attempts
 accepted, reasons for rejection and distances.
 
@@ -44,13 +44,11 @@ GRAYSCALE = True           # default: print-safe greyscale; use --color for colo
 GREY_FILL, GREY_LINE = "#7a7a7a", "#000000"
 
 # fixed colour per attempt type (colour follows the type, never its position in the chart)
-TYPE_ORDER = ["genuine", "impostor", "photo_print", "photo_screen", "video_screen",
-              "no_face", "non_frontal", "multi_face"]
+TYPE_ORDER = ["genuine", "impostor", "photo_print", "photo_screen", "no_face", "non_frontal"]
 SLOTS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3de"
 LABELS = {"genuine": "Genuine", "impostor": "Impostor (other person)", "photo_print": "Printed photo",
-          "photo_screen": "Photo on screen", "video_screen": "Video on screen", "no_face": "No face",
-          "non_frontal": "Non-frontal face", "multi_face": "Multiple faces"}
+          "photo_screen": "Photo on screen", "no_face": "No face", "non_frontal": "Non-frontal face"}
 
 
 def label(t):
@@ -111,6 +109,7 @@ def pct(r):
 def load(path):
     with open(path, encoding="utf-8") as f:
         return [json.loads(l) for l in f if l.strip()]
+
 
 
 def distances_of(rec):
@@ -183,8 +182,10 @@ def analyse(trials):
         outcomes = defaultdict(int)
         for t in recs:
             outcomes[outcome(t)] += 1
-        meds = [statistics.median(distances_of(t)) for t in recs if distances_of(t)]
+        measured = [t for t in recs if distances_of(t)]          # attempts with at least one face sample
+        meds = [statistics.median(distances_of(t)) for t in measured]
         out["by_type"][ty] = {"accepted": rate(sum(1 for t in recs if is_accepted(t)), len(recs)),
+                              "accepted_measured": rate(sum(1 for t in measured if is_accepted(t)), len(measured)),
                               "outcomes": dict(outcomes), "medians": meds, "median_stats": mean_sd(meds)}
 
     # per light level and per machine (genuine / impostor)
@@ -266,15 +267,19 @@ def plt_module():
 def acceptance_plot(res, path):
     """Horizontal bars: share of attempts accepted for each attempt type, with k/n labels."""
     plt = plt_module()
+    # Types with a measured face use the same attempts as the distance chart. Types in which no attempt
+    # measured a face (e.g. no_face) have no distances at all; they are shown from all their attempts.
     types = [t for t in res["types"] if res["by_type"][t]["accepted"]["n"]]
     fig, ax = plt.subplots(figsize=(5.6, 0.45 * len(types) + 1.0), dpi=300)
     style(ax)
     ax.grid(axis="y", visible=False)
     ys = np.arange(len(types))[::-1]
     for y, t in zip(ys, types):
-        r = res["by_type"][t]["accepted"]
+        measured = res["by_type"][t]["accepted_measured"]
+        r = measured if measured["n"] else res["by_type"][t]["accepted"]
+        note = "" if measured["n"] else ", no face detected"
         ax.barh(y, 100 * r["rate"], height=0.55, color=colour(t, res["types"]))
-        ax.text(100 * r["rate"] + 1.5, y, "{:.0f}%  ({}/{})".format(100 * r["rate"], r["k"], r["n"]),
+        ax.text(100 * r["rate"] + 1.5, y, "{:.0f}%  ({}/{}{})".format(100 * r["rate"], r["k"], r["n"], note),
                 va="center", fontsize=8, color=INK)
     ax.set_yticks(ys, [label(t) for t in types])
     ax.set_xlim(0, 125)
@@ -306,22 +311,38 @@ def distance_plot(res, path):
     """Dot plot: one dot per attempt (its median distance), one row per attempt type. Nothing is merged or binned."""
     plt = plt_module()
     types = [t for t in res["types"] if res["by_type"][t]["medians"]]
-    fig, ax = plt.subplots(figsize=(5.8, 0.62 * len(types) + 1.1), dpi=300)
+    fig, ax = plt.subplots(figsize=(5.8, 0.62 * len(types) + 2.0), dpi=300)
     style(ax)
     ax.grid(axis="y", visible=False)
     ys = np.arange(len(types))[::-1]
+    # reading guide: hatched = treated as a different person (distance above tau)
+    ax.axvspan(TAU, 1.2, facecolor="none", edgecolor="#c4c4c4", hatch="///", linewidth=0, zorder=0)
     for y, t in zip(ys, types):
         meds = np.array(res["by_type"][t]["medians"], float)
         off = _swarm_offsets(meds)
         fill = "#4d4d4d" if GRAYSCALE else colour(t, res["types"])
         ax.scatter(meds, y + off, s=34, color=fill, edgecolor="white", linewidth=0.8, zorder=3)
+        m = float(np.mean(meds))                       # mean of the dots in this row
+        ax.plot([m, m], [y - 0.46, y + 0.46], color=INK, linewidth=1.6, zorder=4, solid_capstyle="butt")
+        ax.text(1.19, y, "mean = {:.3f}".format(m), fontsize=8, color=INK, va="center", ha="right", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none"))
     ax.axvline(TAU, color=INK, linewidth=1, linestyle=(0, (4, 3)), zorder=2)
-    ax.text(TAU + 0.012, ys[0] + 0.48, "\u03c4 = {:.1f}".format(TAU), fontsize=8, color=INK, va="center")
+    ax.text(TAU + 0.012, ys[0] + 0.48, "\u03c4 = {:.1f}".format(TAU), fontsize=8, color=INK, va="center", zorder=5,
+            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none"))
     ax.set_yticks(ys, ["{}  (n = {})".format(label(t), len(res["by_type"][t]["medians"])) for t in types])
     ax.set_ylim(-0.6, len(types) - 0.4)
     ax.set_xlim(0, 1.2)
-    ax.set_xlabel("Median face-descriptor distance per attempt (one dot per attempt)", fontsize=9, color=INK)
-    fig.tight_layout()
+    ax.set_xlabel("Euclidean distance between the live 128-D face descriptor\nand the user's enrolled template\n"
+                  "(dot = median of one attempt, bar = mean per type)", fontsize=9, color=INK)
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    handles = [Line2D([0], [0], color=INK, linewidth=1, linestyle=(0, (4, 3)),
+                      label="\u03c4 = {:.1f}: decision threshold recommended for the dlib model".format(TAU)),
+               Patch(facecolor="white", edgecolor="#9a9a9a", hatch="///",
+                     label="Above {:.1f}: treated as a different person".format(TAU))]
+    fig.legend(handles=handles, loc="lower center", ncol=1, frameon=False, fontsize=8,
+               handlelength=2.2, bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=(0, 0.11 if len(types) > 2 else 0.16, 1, 1))
     files = save(fig, path)
     plt.close(fig)
     return files
@@ -375,13 +396,20 @@ def report(res):
     if res["excluded"]:
         L += ["Excluded attempts: " + ", ".join("{} {}".format(v, k) for k, v in res["excluded"].items()), ""]
 
+
     L += ["## All attempt types", "",
-          "| Type | Accepted [95% CI] (count) | Median distance per attempt (mean ± SD) | Outcomes |", "|---|---|---|---|"]
+          "| Type | Accepted, all attempts [95% CI] (count) | Accepted, attempts with a distance (charts) | "
+          "Median distance per attempt (mean ± SD) | Outcomes |",
+          "|---|---|---|---|---|"]
     for t in res["types"]:
         b = res["by_type"][t]
-        L.append("| {} | {} | {} | {} |".format(label(t), pct(b["accepted"]), fmt_ms(b["median_stats"], 3),
+        L.append("| {} | {} | {} | {} | {} |".format(label(t), pct(b["accepted"]), pct(b["accepted_measured"]),
+                                               fmt_ms(b["median_stats"], 3),
                                                ", ".join("{}: {}".format(k, v) for k, v in b["outcomes"].items())))
-    L += ["", "## By light level (lux)", "", "| Lux | FRR | FAR | FTA | Genuine median distance |", "|---|---|---|---|---|"]
+    L += ["", "Both charts use only attempts in which at least one face sample was measured, so their totals match. "
+          "Types in which no attempt measured a face (e.g. no face) have no distances; the acceptance chart shows "
+          "them from all their attempts and they do not appear in the distance chart.", "",
+          "## By light level (lux)", "", "| Lux | FRR | FAR | FTA | Genuine median distance |", "|---|---|---|---|---|"]
     for k, v in res["by_lux"].items():
         L.append("| {} | {} | {} | {} | {} |".format(k, pct(v["FRR"]), pct(v["FAR"]), pct(v["FTA"]),
                                                     fmt_ms(v["genuine_median_distance"], 3)))
